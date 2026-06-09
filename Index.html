@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navegando el Estado de Derecho en Guatemala</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js para Visualización de Competencias -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: {
+                50: '#F0F9FF',
+                100: '#E0F2FE',
+                200: '#BAE6FD',
+                300: '#7DD3FC',
+                500: '#0EA5E9',
+                600: '#0284C7',
+                700: '#0369A1',
+                900: '#0C4A6E',
+              },
+              yellow: {
+                50: '#FEFCE8',
+                100: '#FEF9C3',
+                200: '#FEF08A',
+                300: '#FDE047',
+                500: '#EAB308',
+                600: '#CA8A04',
+                700: '#A16207',
+              }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* PROTECCIÓN DE COPIA COMPLETA */
+    body {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      background-color: #fcfbf9;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+    }
+
+    /* Estilización para la impresión y exportación limpia a PDF */
+    @media print {
+      body {
+        background-color: white !important;
+        color: black !important;
+        font-size: 11px;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-border {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+      }
+      .print-input-line {
+        border-bottom: 1px dashed #94a3b8 !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        background: transparent !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      /* Sistema Espejo: Oculta los textareas interactivos en impresión */
+      .interactive-textarea {
+        display: none !important;
+      }
+      /* Muestra los divs de impresión con el texto completo */
+      .print-mirror-div {
+        display: block !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        padding-bottom: 8px;
+        min-height: 60px;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+    }
+
+    /* Ocultar divs de espejo en visualización web */
+    .print-mirror-div {
+      display: none;
+    }
+
+    /* Contenedor responsivo controlado para gráficos de Chart.js */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 280px;
+      max-height: 280px;
+    }
+    
+    .transition-all-300 {
+      transition: all 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 font-sans antialiased pb-20">
+
+  <!-- Chosen Palette: Warm Neutrals with Calm Blues and Ambers (slate-50, yellow-100, blue-100, blue-600). Chosen to provide an elegant, academic and non-distracting visual flow for young students. -->
+  
+  <!-- Application Structure Plan:
+       1. Header & ID: Top container capturing formal metadata.
+       2. Legislative Flow (Mapa de la Legalidad): Drag/Dropdown reordering puzzle for legislative steps.
+       3. Pyramidal Gamification Quest: An interactive CSS-built hierarchy pyramid where clicking sections activates targeted scenario questions on the side.
+       4. Historical Justice comparative panels (Side-by-side expanding matrix).
+       5. Interactive Rights & Reciprocal Duties Matcher (HTML selects paired with validation).
+       6. Final Assessment Checklist integrated with a real-time Chart.js radar chart mapping Constitutional Mastery. -->
+
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <!-- BARRA DE SEGUIMIENTO SUPERIOR (Solo Web) -->
+  <div class="no-print sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-blue-100 shadow-sm px-4 py-3 mb-6">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="p-2 bg-brand-blue-100 text-brand-blue-700 rounded-lg">
+          ⚖️
+        </span>
+        <div>
+          <h1 class="text-sm md:text-base font-bold text-brand-blue-900">Navegando el Estado de Derecho</h1>
+          <p class="text-xs text-slate-500 font-medium">Guía de Trabajo Evaluativa • Ciencias Sociales</p>
+        </div>
+      </div>
+
+      <!-- Sistema de Puntos de Gamificación -->
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="bg-slate-900 text-white rounded-xl px-4 py-1.5 flex items-center gap-3 text-xs shadow-md">
+          <div class="text-center">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase">Progreso Guía</span>
+            <span id="progress-percent" class="font-extrabold text-brand-yellow-300">0%</span>
+          </div>
+          <div class="h-6 w-px bg-slate-700"></div>
+          <div class="text-center">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase">Juris-Puntos</span>
+            <span id="player-score" class="font-black text-white">0 / 100 PTS</span>
+          </div>
+        </div>
+
+        <button onclick="window.print()" class="flex items-center gap-2 bg-brand-blue-600 hover:bg-brand-blue-700 text-white font-semibold text-xs md:text-sm px-4 py-2 rounded-lg shadow-sm transition-all-300">
+          📥 Guardar PDF / Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL DE TRABAJO -->
+  <main class="max-w-4xl mx-auto px-4">
+    
+    <!-- CABECERA PRINCIPAL E IDENTIFICACIÓN -->
+    <header class="bg-gradient-to-r from-brand-blue-100 to-brand-yellow-100 border border-brand-blue-200/50 rounded-2xl p-6 md:p-8 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <span class="inline-block bg-brand-blue-200 text-brand-blue-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+            Educación Ciudadana • 4to. y 5to. Bachillerato
+          </span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Navegando el Estado de Derecho en Guatemala
+          </h2>
+          <p class="text-slate-600 mt-1 text-sm md:text-base">
+            Guía Práctica e Interactiva sobre División de Poderes, Jerarquía Normativa y Justicia Constitucional
+          </p>
+        </div>
+        <div class="text-left md:text-right text-xs text-slate-500">
+          <p class="font-bold text-slate-700">Ponderación: 100 Pts.</p>
+          <p>Análisis constitucional y ciudadanía activa</p>
+        </div>
+      </div>
+
+      <!-- FORMULARIO DE IDENTIFICACIÓN -->
+      <div class="mt-6 pt-6 border-t border-brand-blue-200/50 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-[10px] font-bold text-brand-blue-900 uppercase tracking-wide mb-1">Nombre Completo del Alumno:</label>
+          <input type="text" id="student-name" oninput="calculateProgress()" class="w-full bg-white/80 border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 transition-all-300 print-input-line" placeholder="Apellidos, Nombres">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-brand-blue-900 uppercase tracking-wide mb-1">Grado, Sección y Jornada:</label>
+          <input type="text" id="student-grade" oninput="calculateProgress()" class="w-full bg-white/80 border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 transition-all-300 print-input-line" placeholder="Ej: 5to. Bachillerato 'A', Matutina">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-brand-blue-900 uppercase tracking-wide mb-1">Clave y Fecha:</label>
+          <input type="text" id="student-key" oninput="calculateProgress()" class="w-full bg-white/80 border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 transition-all-300 print-input-line" placeholder="Clave - DD/MM/AAAA">
+        </div>
+      </div>
+    </header>
+
+    <!-- INTRODUCCIÓN GENERAL DE LA SECCIÓN -->
+    <section class="bg-brand-blue-50/50 border-l-4 border-brand-blue-500 p-4 rounded-r-xl mb-6 text-xs md:text-sm text-slate-700 print-border">
+      <h3 class="font-bold text-brand-blue-900 uppercase mb-1">Introducción Metodológica:</h3>
+      <p>El **Estado de Derecho** es la columna vertebral de la democracia guatemalteca. Asegura que gobernantes y gobernados estén sometidos a una ley justa y coherente, protegiendo las libertades individuales del abuso de poder. Resuelve con rigor técnico cada una de las series planteadas.</p>
+    </section>
+
+    <!-- SERIE 1: EL MAPA DE LA LEGALIDAD -->
+    <section class="bg-white border border-slate-100 rounded-2xl p-6 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+        <span class="w-7 h-7 bg-brand-blue-100 text-brand-blue-700 rounded-full flex items-center justify-center font-bold text-sm">I</span>
+        <h3 class="text-lg font-bold text-slate-800">Desafío Individual: El Mapa de la Legalidad (20 Puntos)</h3>
+      </div>
+      
+      <p class="text-sm text-slate-600 mb-4">
+        **A. El Proceso Legislativo:** Ordene cronológicamente las fases de formación y sanción de una ley en Guatemala asignando el número correlativo del **1 al 6** según corresponda.
+      </p>
+
+      <!-- Tabla interactiva de ordenamiento -->
+      <div class="space-y-3 mb-6">
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-1" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Promulgación y Publicación:</strong> Se imprime el decreto en el Diario de Centro América para que sea del conocimiento general de la población.</span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-2" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Iniciativa de Ley:</strong> Presentación formal de un proyecto de ley respaldado por una de las 5 instituciones facultadas por la Constitución.</span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-3" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Aprobación:</strong> El Congreso de la República emite un decreto legislativo tras alcanzar la mayoría de votos requerida.</span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-4" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Discusión:</strong> El proyecto se debate en el pleno del Congreso en tres sesiones distintas en días diferentes, salvo urgencia nacional.</span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-5" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Vigencia:</strong> Transcurrido el plazo establecido (usualmente 8 días después de su publicación), la ley adquiere carácter obligatorio.</span>
+        </div>
+
+        <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <select id="flow-step-6" onchange="calculateProgress()" class="w-16 text-center bg-white border border-slate-300 rounded p-1 font-bold text-brand-blue-900 interactive-select">
+            <option value="">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          </select>
+          <span class="text-xs md:text-sm font-semibold text-slate-700"><strong>Sanción o Veto:</strong> El Presidente de la República aprueba el decreto (sanción) o lo rechaza y devuelve al Congreso (veto).</span>
+        </div>
+      </div>
+
+      <!-- Pregunta de análisis -->
+      <div class="p-4 bg-brand-blue-50/20 rounded-xl border border-brand-blue-100">
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
+          B. Análisis de División de Funciones: Explique brevemente por qué el Congreso de la República (Poder Legislativo) no tiene control sobre la fuerza pública (Policía o Ejército) y a qué organismo corresponde esta facultad.
+        </label>
+        <textarea id="flow-analysis" oninput="calculateProgress()" rows="3" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-blue-500 focus:border-brand-blue-500 transition-all-300 interactive-textarea" placeholder="Escriba su justificación constitucional aquí..."></textarea>
+        <!-- Espejo de Impresión -->
+        <div id="print-flow-analysis" class="print-mirror-div text-sm text-slate-900"></div>
+      </div>
+    </section>
+
+    <!-- SERIE 2: RETO DE GAMIFICACIÓN -->
+    <section class="bg-white border border-slate-100 rounded-2xl p-6 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+        <span class="w-7 h-7 bg-brand-yellow-200 text-brand-yellow-700 rounded-full flex items-center justify-center font-bold text-sm">II</span>
+        <h3 class="text-lg font-bold text-slate-800">Reto: Guardianes de la Pirámide (20 Puntos)</h3>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6">
+        Haga clic en cada nivel de la **Pirámide de Jerarquía Normativa** para revelar el caso y seleccionar la acción o definición de control de legalidad correcta.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Lado Izquierdo: Pirámide Interactiva de Kelsen en CSS -->
+        <div class="flex flex-col justify-center items-center space-y-2 py-4 bg-slate-50 rounded-xl border border-slate-200">
+          
+          <!-- Cúspide (Constitucional) -->
+          <button onclick="selectPyramidLevel(3)" id="pyramid-btn-3" class="w-11/12 bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 rounded-lg p-3 text-center text-xs font-bold text-amber-900 transition-all-300">
+            ▲ NIVEL 3: Normas Constitucionales
+          </button>
+
+          <!-- Cuerpo (Ordinarias y Reglamentarias) -->
+          <button onclick="selectPyramidLevel(2)" id="pyramid-btn-2" class="w-11/12 bg-brand-blue-100 hover:bg-brand-blue-200 border-2 border-brand-blue-300 rounded-lg p-3 text-center text-xs font-bold text-brand-blue-900 transition-all-300">
+            NIVEL 2: Leyes Ordinarias y Reglamentos
+          </button>
+
+          <!-- Base (Individualizadas) -->
+          <button onclick="selectPyramidLevel(1)" id="pyramid-btn-1" class="w-11/12 bg-slate-200 hover:bg-slate-300 border-2 border-slate-400 rounded-lg p-3 text-center text-xs font-bold text-slate-700 transition-all-300">
+            ▼ NIVEL 1: Normas Individualizadas
+          </button>
+
+          <p class="text-[10px] text-slate-500 font-bold uppercase mt-2">Presione un nivel para responder el reto</p>
+        </div>
+
+        <!-- Lado Derecho: Panel dinámico del reto -->
+        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 min-h-[220px] flex flex-col justify-between" id="pyramid-challenge-box">
+          <div class="text-center text-slate-400 my-auto">
+            <p class="text-4xl mb-2">🛡️</p>
+            <p class="text-xs font-semibold">Seleccione un nivel en la pirámide de la izquierda para desplegar las preguntas de los Guardianes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA NUEVA DE IMPRESIÓN -->
+    <div class="page-break"></div>
+
+    <!-- SERIE 3: TRABAJO EN EQUIPO / HISTÓRICO -->
+    <section class="bg-white border border-slate-100 rounded-2xl p-6 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+        <span class="w-7 h-7 bg-brand-blue-100 text-brand-blue-700 rounded-full flex items-center justify-center font-bold text-sm">III</span>
+        <h3 class="text-lg font-bold text-slate-800">Tribunal de la Historia vs. Justicia Moderna (20 Puntos)</h3>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4">
+        Explore los cuatro métodos históricos de resolución de conflictos. Seleccione un método para analizar su contraste con la protección procesal de un Juez Natural e Independiente en la Guatemala de hoy.
+      </p>
+
+      <!-- Panel Selector de Tarjetas -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <button type="button" onclick="selectHistoryCard('privada')" id="hist-btn-privada" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-blue-50/40 text-center text-xs font-bold text-slate-700 transition-all-300">
+          👊 Justicia Privada
+        </button>
+        <button type="button" onclick="selectHistoryCard('talion')" id="hist-btn-talion" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-blue-50/40 text-center text-xs font-bold text-slate-700 transition-all-300">
+          👁️ Ley del Talión
+        </button>
+        <button type="button" onclick="selectHistoryCard('divina')" id="hist-btn-divina" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-blue-50/40 text-center text-xs font-bold text-slate-700 transition-all-300">
+          ⚡ Venganza Divina
+        </button>
+        <button type="button" onclick="selectHistoryCard('publica')" id="hist-btn-publica" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-brand-blue-50/40 text-center text-xs font-bold text-slate-700 transition-all-300">
+          ⚖️ Venganza Pública
+        </button>
+      </div>
+
+      <!-- Detalle interactivo del Análisis -->
+      <div id="history-detail-box" class="bg-slate-50 rounded-xl p-5 border border-slate-200 mb-4 min-h-[140px]">
+        <div class="text-center text-slate-400">
+          <p class="text-2xl mb-1">🏛️</p>
+          <p class="text-xs">Seleccione un sistema histórico arriba para contrastarlo contra el Estado de Derecho moderno.</p>
+        </div>
+      </div>
+
+      <!-- Espacio para la conclusión a mano o digital -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
+          Análisis de Grupo / Individual: ¿Por qué la existencia de un Juez Natural y de un Proceso Preestablecido (Due Process) es la única defensa real del ciudadano común frente a la arbitrariedad de los gobernantes?
+        </label>
+        <textarea id="history-textarea" oninput="calculateProgress()" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-blue-500 focus:bg-white transition-all-300 interactive-textarea" placeholder="Argumente su análisis relacionando independencia de cortes, juez preestablecido y límites al poder político..."></textarea>
+        <!-- Espejo de Impresión -->
+        <div id="print-history-textarea" class="print-mirror-div text-sm text-slate-900"></div>
+      </div>
+    </section>
+
+    <!-- SERIE 4: LABORATORIO DE CIUDADANÍA ACTIVA -->
+    <section class="bg-white border border-slate-100 rounded-2xl p-6 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+        <span class="w-7 h-7 bg-brand-blue-100 text-brand-blue-700 rounded-full flex items-center justify-center font-bold text-sm">IV</span>
+        <h3 class="text-lg font-bold text-slate-800">Laboratorio: Ciudadanía Activa y Mediación (20 Puntos)</h3>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4">
+        **A. Emparejamiento de Derechos y Obligaciones:** Seleccione para cada Derecho Humano Garantizado su Obligación Recíproca correspondiente en una convivencia armoniosa.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="block text-xs font-bold text-brand-blue-900 mb-1">Derecho a la Vida y a la Seguridad:</label>
+          <select id="matching-1" onchange="calculateProgress()" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+            <option value="">--Seleccione la obligación recíproca--</option>
+            <option value="vida">Obligación de respetar la vida, integridad y seguridad de los demás ciudadanos.</option>
+            <option value="educacion">Obligación de esforzarse académicamente, respetar a los docentes y cuidar los recintos de enseñanza.</option>
+            <option value="libertad">Obligación de respetar las libertades civiles ajenas, sin discriminar ni coartar su libre opinión.</option>
+            <option value="propiedad">Obligación de cumplir con el pago de impuestos justos y no dañar los bienes ajenos ni comunes.</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="block text-xs font-bold text-brand-blue-900 mb-1">Derecho a la Educación y la Cultura:</label>
+          <select id="matching-2" onchange="calculateProgress()" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+            <option value="">--Seleccione la obligación recíproca--</option>
+            <option value="vida">Obligación de respetar la vida, integridad y seguridad de los demás ciudadanos.</option>
+            <option value="educacion">Obligación de esforzarse académicamente, respetar a los docentes y cuidar los recintos de enseñanza.</option>
+            <option value="libertad">Obligación de respetar las libertades civiles ajenas, sin discriminar ni coartar su libre opinión.</option>
+            <option value="propiedad">Obligación de cumplir con el pago de impuestos justos y no dañar los bienes ajenos ni comunes.</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="block text-xs font-bold text-brand-blue-900 mb-1">Derecho a la Libre Expresión de Pensamiento:</label>
+          <select id="matching-3" onchange="calculateProgress()" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+            <option value="">--Seleccione la obligación recíproca--</option>
+            <option value="vida">Obligación de respetar la vida, integridad y seguridad de los demás ciudadanos.</option>
+            <option value="educacion">Obligación de esforzarse académicamente, respetar a los docentes y cuidar los recintos de enseñanza.</option>
+            <option value="libertad">Obligación de respetar las libertades civiles ajenas, sin discriminar ni coartar su libre opinión.</option>
+            <option value="propiedad">Obligación de cumplir con el pago de impuestos justos y no dañar los bienes ajenos ni comunes.</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="block text-xs font-bold text-brand-blue-900 mb-1">Derecho a la Propiedad Privada:</label>
+          <select id="matching-4" onchange="calculateProgress()" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+            <option value="">--Seleccione la obligación recíproca--</option>
+            <option value="vida">Obligación de respetar la vida, integridad y seguridad de los demás ciudadanos.</option>
+            <option value="educacion">Obligación de esforzarse académicamente, respetar a los docentes y cuidar los recintos de enseñanza.</option>
+            <option value="libertad">Obligación de respetar las libertades civiles ajenas, sin discriminar ni coartar su libre opinión.</option>
+            <option value="propiedad">Obligación de cumplir con el pago de impuestos justos y no dañar los bienes ajenos ni comunes.</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Caso Práctico de Mediación -->
+      <div class="p-4 bg-brand-yellow-50/40 rounded-xl border border-brand-yellow-200 print-border">
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
+          B. Resolución Pacífica de Conflictos: Explique qué papel juega la "Mediación Judicial" como método de descongestión procesal y por qué representa una ventaja de paz frente a un juicio civil prolongado.
+        </label>
+        <textarea id="mediation-analysis" oninput="calculateProgress()" rows="3" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-blue-500 transition-all-300 interactive-textarea" placeholder="Escriba su análisis de mediación y cultura de paz..."></textarea>
+        <!-- Espejo de Impresión -->
+        <div id="print-mediation-analysis" class="print-mirror-div text-sm text-slate-900"></div>
+      </div>
+    </section>
+
+    <!-- PÁGINA NUEVA DE IMPRESIÓN -->
+    <div class="page-break"></div>
+
+    <!-- SERIE 5: EVALUACIÓN FINAL DE COMPRENSIÓN -->
+    <section class="bg-white border border-slate-100 rounded-2xl p-6 mb-6 shadow-sm print-border print-shadow-none">
+      <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+        <span class="w-7 h-7 bg-brand-blue-100 text-brand-blue-700 rounded-full flex items-center justify-center font-bold text-sm">V</span>
+        <h3 class="text-lg font-bold text-slate-800">Evaluación Final: Organización de las Cortes (20 Puntos)</h3>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6">
+        Responda las siguientes preguntas objetivas para validar su comprensión de las funciones y división judicial guatemalteca. Al responder, podrá visualizar su gráfico de competencias consolidado.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Preguntas de opción múltiple -->
+        <div class="space-y-4">
+          <!-- Pregunta 1 -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1">1. ¿Qué tribunal ejerce de forma privativa la defense del orden constitucional en Guatemala?</span>
+            <select id="eval-q1" onchange="calculateProgress()" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="csj">La Corte Suprema de Justicia</option>
+              <option value="cc">La Corte de Constitucionalidad</option>
+              <option value="tse">El Tribunal Supremo Electoral</option>
+            </select>
+          </div>
+
+          <!-- Pregunta 2 -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1">2. ¿Cuáles son las tres cámaras internas que componen el trabajo de la Corte Suprema de Justicia (CSJ)?</span>
+            <select id="eval-q2" onchange="calculateProgress()" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="camaras">Cámara Civil, Cámara Penal, y Cámara de Amparo y Antejuicio</option>
+              <option value="organos">Cámara Legislativa, Cámara Ejecutiva y Cámara Electoral</option>
+              <option value="secciones">Cámara Agraria, Cámara de Hacienda y Cámara Mercantil</option>
+            </select>
+          </div>
+
+          <!-- Pregunta 3 -->
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1">3. ¿Qué principio estipula que la Constitución prevalece sobre cualquier ley o tratado internacional?</span>
+            <select id="eval-q3" onchange="calculateProgress()" class="w-full bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="legalidad">Principio de Legalidad Simple</option>
+              <option value="supremacia">Principio de Supremacía Constitucional (Art. 175)</option>
+              <option value="imperatividad">Principio de Imperatividad de las Normas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visualizador Gráfico de Competencias de Derecho (Chart.js) -->
+        <div class="flex flex-col justify-center bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-slate-700 uppercase mb-3 text-center tracking-wide">Radar de Competencias Constitucionales</h4>
+          <div class="chart-container">
+            <canvas id="skillsRadarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTOEVALUACIÓN Y ENTREGA -->
+    <section class="bg-gradient-to-r from-brand-blue-50 to-brand-yellow-50 border border-brand-blue-200/30 rounded-2xl p-6 shadow-sm print-border print-shadow-none">
+      <h3 class="text-sm font-bold text-brand-blue-950 uppercase tracking-wider mb-3">Autoevaluación de Compromiso Ético</h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            Al guardar y exportar este documento interactivo, el estudiante certifica que ha realizado de forma autónoma, ética y reflexiva la consulta del marco constitucional para completar esta evaluación.
+          </p>
+          <div class="mt-4 pt-8 border-t border-slate-300 text-center">
+            <p class="text-xs text-slate-500">Firma del Estudiante</p>
+          </div>
+        </div>
+        
+        <div class="flex flex-col justify-center bg-white p-4 rounded-xl border border-brand-blue-100 print-border">
+          <div class="text-xs text-slate-700 font-bold mb-2 text-center uppercase">Calificación Docente (Uso Exclusivo)</div>
+          <div class="flex items-center justify-center gap-2">
+            <div class="w-16 h-12 border-2 border-dashed border-slate-400 rounded-lg flex items-center justify-center text-lg font-bold text-slate-400">/ 100</div>
+            <div class="text-[10px] text-slate-400 leading-normal">
+              <p>Serie I (Formación de Leyes): ___/20</p>
+              <p>Serie II (Misión Pirámide): ___/20</p>
+              <p>Serie III (Tribunal de Historia): ___/20</p>
+              <p>Serie IV (Laboratorio Cívico): ___/20</p>
+              <p>Serie V (Organización de Cortes): ___/20</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MENSAJE DE NOTIFICACIÓN DE PROGRESO (Solo Web) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 bg-slate-950 text-white text-xs px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300">
+    <span class="p-1 bg-brand-yellow-500 text-slate-900 rounded-full">🔔</span>
+    <span id="toast-message">Progreso actualizado. ¡Sigue avanzando en tu guía!</span>
+  </div>
+
+  <script>
+    // PREVENIR COPIA DE EVALUACIONES
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      showToast("La inspección y clic derecho están deshabilitados en esta evaluación.");
+    });
+    document.addEventListener('copy', function(e) {
+      e.preventDefault();
+      showToast("La copia de reactivos de evaluación está protegida.");
+    });
+    document.addEventListener('cut', function(e) {
+      e.preventDefault();
+      showToast("La copia de reactivos de evaluación está protegida.");
+    });
+    document.addEventListener('paste', function(e) {
+      e.preventDefault();
+      showToast("El pegado directo de texto está deshabilitado.");
+    });
+
+    // Bloqueo de teclas especiales de programador
+    document.addEventListener('keydown', function(e) {
+      if (e.keyCode === 123) { e.preventDefault(); return false; }
+      if (e.ctrlKey && e.keyCode === 85) { e.preventDefault(); return false; }
+      if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) { e.preventDefault(); return false; }
+      if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 88)) { e.preventDefault(); return false; }
+    });
+
+    // DATOS DE LAS SERIES INTERACTIVAS
+    const trackingFields = [
+      'student-name', 'student-grade', 'student-key',
+      'flow-step-1', 'flow-step-2', 'flow-step-3', 'flow-step-4', 'flow-step-5', 'flow-step-6',
+      'flow-analysis', 'history-textarea', 'matching-1', 'matching-2', 'matching-3', 'matching-4',
+      'mediation-analysis', 'eval-q1', 'eval-q2', 'eval-q3'
+    ];
+
+    let lastProgress = 0;
+    let chartInstance = null;
+
+    // SISTEMA ESPEJO PARA IMPRESIÓN/PDF
+    function syncPrintMirrors() {
+      const textareas = ['flow-analysis', 'history-textarea', 'mediation-analysis'];
+      textareas.forEach(id => {
+        const source = document.getElementById(id);
+        const mirror = document.getElementById('print-' + id);
+        if (source && mirror) {
+          mirror.innerText = source.value ? source.value : "(Pregunta sin responder por el alumno)";
+        }
+      });
+    }
+
+    // ACTUALIZACIÓN DE PROGRESO Y CÁLCULO DE JURIS-PUNTOS
+    function calculateProgress() {
+      let filled = 0;
+      trackingFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value.trim() !== "") filled++;
+      });
+
+      // Sincronizar espejos de impresión
+      syncPrintMirrors();
+
+      // Cálculo de % de llenado
+      const percentage = Math.round((filled / trackingFields.length) * 100);
+      document.getElementById('progress-percent').innerText = `${percentage}%`;
+
+      // Cálculo de Puntos de Gamificación (Juris-Puntos)
+      let score = 0;
+
+      // 1. Validar formación de ley: Correcto: 1->5, 2->1, 3->3, 4->2, 5->6, 6->4
+      if (document.getElementById('flow-step-2').value === "1") score += 3;
+      if (document.getElementById('flow-step-4').value === "2") score += 3;
+      if (document.getElementById('flow-step-3').value === "3") score += 3;
+      if (document.getElementById('flow-step-6').value === "4") score += 3;
+      if (document.getElementById('flow-step-1').value === "5") score += 4;
+      if (document.getElementById('flow-step-5').value === "6") score += 4;
+
+      // 2. Validar nivel de pirámide si están respondidos (Nivel 1, 2, 3 en variables locales de control)
+      if (selectedAnswers.pyramid1 === "sentencias") score += 6;
+      if (selectedAnswers.pyramid2 === "reglamentos") score += 7;
+      if (selectedAnswers.pyramid3 === "supremacia") score += 7;
+
+      // 3. Validar emparejamiento de Derechos y Obligaciones
+      if (document.getElementById('matching-1').value === "vida") score += 5;
+      if (document.getElementById('matching-2').value === "educacion") score += 5;
+      if (document.getElementById('matching-3').value === "libertad") score += 5;
+      if (document.getElementById('matching-4').value === "propiedad") score += 5;
+
+      // 4. Validar evaluación de opción múltiple
+      if (document.getElementById('eval-q1').value === "cc") score += 15;
+      if (document.getElementById('eval-q2').value === "camaras") score += 15;
+      if (document.getElementById('eval-q3').value === "supremacia") score += 15;
+
+      // Normalizar punteo sobre 100
+      score = Math.min(score, 100);
+      document.getElementById('player-score').innerText = `${score} / 100 PTS`;
+
+      // Lanzamiento de Toasts en hitos de progreso
+      if (percentage > lastProgress && percentage % 20 === 0) {
+        showToast(`¡Excelente! Has completado el ${percentage}% de tu guía.`);
+      }
+      lastProgress = percentage;
+
+      // Actualizar Gráfico de Competencias Constitucionales
+      updateRadarChart();
+    }
+
+    // MANEJO DEL DESAFÍO DE LA PIRÁMIDE
+    let selectedAnswers = { pyramid1: "", pyramid2: "", pyramid3: "" };
+
+    function selectPyramidLevel(level) {
+      const challengeBox = document.getElementById('pyramid-challenge-box');
+      
+      // Resaltar nivel seleccionado en el CSS
+      [1, 2, 3].forEach(l => {
+        const btn = document.getElementById(`pyramid-btn-${l}`);
+        if (l === level) {
+          btn.classList.add('ring-2', 'ring-slate-900', 'scale-105');
+        } else {
+          btn.classList.remove('ring-2', 'ring-slate-900', 'scale-105');
+        }
+      });
+
+      if (level === 1) {
+        challengeBox.innerHTML = `
+          <div>
+            <span class="text-xs bg-slate-200 text-slate-800 font-bold px-2 py-0.5 rounded uppercase">Nivel 1 (La Base)</span>
+            <h4 class="text-sm font-bold text-slate-800 mt-2">Dilema de Normas Individualizadas</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-3">¿Cuál de las siguientes es una norma jurídica individualizada que aplica solo a sujetos predeterminados y no de forma general?</p>
+            <select id="p-select-1" onchange="savePyramidAnswer(1, this.value)" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs font-semibold text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="decreto">Un decreto ordinario aprobado por el Congreso</option>
+              <option value="sentencias">Sentencias judiciales y licencias de construcción municipales</option>
+              <option value="reglamento">Reglamento general de Tránsito</option>
+            </select>
+          </div>
+        `;
+        document.getElementById('p-select-1').value = selectedAnswers.pyramid1;
+      } else if (level === 2) {
+        challengeBox.innerHTML = `
+          <div>
+            <span class="text-xs bg-brand-blue-200 text-brand-blue-900 font-bold px-2 py-0.5 rounded uppercase">Nivel 2 (El Cuerpo)</span>
+            <h4 class="text-sm font-bold text-slate-800 mt-2">Límite de los Reglamentos</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-3">La Constitución guatemalteca faculta al Presidente para dictar reglamentos. ¿Cuál es el límite formal del reglamento ante la ley ordinaria?</p>
+            <select id="p-select-2" onchange="savePyramidAnswer(2, this.value)" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs font-semibold text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="alterar">Un reglamento puede alterar el espíritu de la ley si el ejecutivo lo decide</option>
+              <option value="reglamentos">Los reglamentos no pueden contrariar ni desvirtuar las leyes del Congreso</option>
+              <option value="superior">Un reglamento tiene mayor jerarquía que un decreto legislativo</option>
+            </select>
+          </div>
+        `;
+        document.getElementById('p-select-2').value = selectedAnswers.pyramid2;
+      } else if (level === 3) {
+        challengeBox.innerHTML = `
+          <div>
+            <span class="text-xs bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded uppercase">Nivel 3 (La Cúspide)</span>
+            <h4 class="text-sm font-bold text-slate-800 mt-2">Control de Constitucionalidad</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-3">Si una ley emitida por el Congreso contradice directamente un artículo de la Constitución Política, ¿qué principio de control se debe aplicar?</p>
+            <select id="p-select-3" onchange="savePyramidAnswer(3, this.value)" class="w-full bg-white border border-slate-300 rounded p-1.5 text-xs font-semibold text-slate-700 focus:ring-1 focus:ring-brand-blue-500 interactive-select">
+              <option value="">--Seleccionar--</option>
+              <option value="coercion">Se aplica el principio de coerción estatal obligatoria</option>
+              <option value="supremacia">Se declara inconstitucional por el Principio de Supremacía Constitucional</option>
+              <option value="liberacion">Se aprueba la ley temporal mediante voto consultivo del Presidente</option>
+            </select>
+          </div>
+        `;
+        document.getElementById('p-select-3').value = selectedAnswers.pyramid3;
+      }
+    }
+
+    function savePyramidAnswer(level, val) {
+      selectedAnswers[`pyramid${level}`] = val;
+      calculateProgress();
+    }
+
+    // MANEJO DE LA SECCIÓN TRIBUNAL DE HISTORIA
+    const historyData = {
+      privada: {
+        title: "Justicia Privada (Venganza de Sangre)",
+        concept: "Se asocia a las sociedades primitivas sin organización institucional. El ofendido o su familia responden con violencia directa frente a la agresión.",
+        comparison: "Inexistencia absoluta del Juez Natural. La fuerza bruta es la medida del castigo, vulnerando el derecho de defensa y el debido proceso."
+      },
+      talion: {
+        title: "Ley del Talión (Ojo por Ojo)",
+        concept: "Establece una proporción estricta entre la ofensa y el castigo. 'Ojo por ojo, diente por diente' representó el primer freno histórico a la venganza desmedida.",
+        comparison: "A pesar de ser proporcional, carece de un sistema independiente que valore atenuantes o inocencia mediante un debido proceso judicial."
+      },
+      divina: {
+        title: "Venganza Divina",
+        concept: "La ofensa se interpreta como un pecado que provoca la ira de los dioses. La administración de castigos corresponde a sacerdotes u oráculos.",
+        comparison: "Sometimiento a la superstición y el misticismo (Juicios de Dios u ordalías). No rige el principio de legalidad ni la imparcialidad del juzgador."
+      },
+      publica: {
+        title: "Venganza Pública",
+        concept: "El poder soberano o el Estado monopolizan el castigo para resguardar la paz común. Surge con la evolución de los códigos penales primitivos.",
+        comparison: "Se acerca a la justicia actual, pero en monarquías absolutas el Juez servía al soberano, sin independencia real del Organismo Judicial."
+      }
+    };
+
+    function selectHistoryCard(type) {
+      const box = document.getElementById('history-detail-box');
+      const data = historyData[type];
+
+      // Cambiar estados de botones visuales
+      ['privada', 'talion', 'divina', 'publica'].forEach(t => {
+        const btn = document.getElementById(`hist-btn-${t}`);
+        if (t === type) {
+          btn.classList.add('bg-brand-blue-100', 'border-brand-blue-500', 'text-brand-blue-900');
+        } else {
+          btn.classList.remove('bg-brand-blue-100', 'border-brand-blue-500', 'text-brand-blue-900');
+        }
+      });
+
+      box.innerHTML = `
+        <div class="animate-[fadeIn_0.3s_ease-in-out]">
+          <h4 class="text-sm font-bold text-slate-800 mb-1">Análisis de: ${data.title}</h4>
+          <p class="text-xs text-slate-600 mb-2"><strong>Concepto Histórico:</strong> ${data.concept}</p>
+          <p class="text-xs text-rose-800 font-semibold"><strong>Contraste con Guatemala Hoy:</strong> ${data.comparison}</p>
+        </div>
+      `;
+    }
+
+    // DISPARADOR DE ALERTA TOAST
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      if (toast && toastMsg) {
+        toastMsg.innerText = message;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+      }
+    }
+
+    // MANEJO DEL GRÁFICO DE RADAR DE COMPETENCIAS CON CHART.JS
+    function updateRadarChart() {
+      const ctx = document.getElementById('skillsRadarChart').getContext('2d');
+      
+      // Cálculo de puntajes individuales por áreas de dominio
+      let legislativoScore = 0;
+      if (document.getElementById('flow-step-2').value === "1") legislativoScore += 25;
+      if (document.getElementById('flow-step-4').value === "2") legislativoScore += 25;
+      if (document.getElementById('flow-step-3').value === "3") legislativoScore += 25;
+      if (document.getElementById('flow-step-6').value === "4") legislativoScore += 25;
+
+      let jerarquiaScore = 0;
+      if (selectedAnswers.pyramid1 === "sentencias") jerarquiaScore += 33;
+      if (selectedAnswers.pyramid2 === "reglamentos") jerarquiaScore += 33;
+      if (selectedAnswers.pyramid3 === "supremacia") jerarquiaScore += 34;
+
+      let cívicoScore = 0;
+      if (document.getElementById('matching-1').value === "vida") cívicoScore += 25;
+      if (document.getElementById('matching-2').value === "educacion") cívicoScore += 25;
+      if (document.getElementById('matching-3').value === "libertad") cívicoScore += 25;
+      if (document.getElementById('matching-4').value === "propiedad") cívicoScore += 25;
+
+      let cortesScore = 0;
+      if (document.getElementById('eval-q1').value === "cc") cortesScore += 33;
+      if (document.getElementById('eval-q2').value === "camaras") cortesScore += 33;
+      if (document.getElementById('eval-q3').value === "supremacia") cortesScore += 34;
+
+      const dataSet = [legislativoScore, jerarquiaScore, cívicoScore, cortesScore];
+
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = dataSet;
+        chartInstance.update();
+      } else {
+        Chart.defaults.font.family = 'Inter, sans-serif';
+        Chart.defaults.color = '#475569';
+
+        chartInstance = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: ['Proc. Legislativo', 'Jerarquía Normas', 'Derechos y Deberes', 'Estructura Cortes'],
+            datasets: [{
+              label: 'Dominio de Derecho',
+              data: dataSet,
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.15)',
+              borderWidth: 2,
+              pointBackgroundColor: '#0369a1'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                angleLines: { display: true, color: '#e2e8f0' },
+                suggestedMin: 0,
+                suggestedMax: 100,
+                ticks: { display: false }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+    }
+
+    // Inicialización al cargar la página
+    window.onload = function() {
+      calculateProgress();
+    };
+  </script>
+</body>
+</html>
